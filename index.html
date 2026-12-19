@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brava® Parallel NiTi & 6-DoF Biomechanics Explorer | OrthIntel</title>
+  <meta name="description" content="Interactive parallel lingual NiTi force-vector sandbox, sagittal Mc/F torque lab, and 60-second biomechanics quiz. Created by Dr. Ajay Kubavat • Sure Align Orthodontix n Dentistry - Ahmedabad | Powered by OrthIntel." />
+  
+  <!-- Open Graph / WhatsApp Link Preview Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Brava® Parallel NiTi & 6-DoF Biomechanics Challenge ⚡ | OrthIntel" />
+  <meta property="og:description" content="Interactive occlusal force-vector sandbox, Tooth 21 sagittal Mc/F torque lab & 60s biomechanics quiz. Created by Dr. Ajay Kubavat • Sure Align Orthodontix n Dentistry - Ahmedabad." />
+  <meta property="og:site_name" content="OrthIntel Biomechanics" />
+  <meta property="og:url" content="https://kubavatajay.github.io/brava-biomechanics/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1e293b;
+      --accent: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #060a13;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      padding-bottom: 78px;
+    }
+    /* Global Diagonal OrthIntel Watermark */
+    .watermark-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .watermark-bg span {
+      transform: rotate(-30deg);
+      font-size: 3.4rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: rgba(56, 189, 248, 0.045);
+      user-select: none;
+      white-space: nowrap;
+    }
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 14px 8px;
+    }
+    .top-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .title-main {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.25;
+    }
+    .badge-orthintel {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .author-pill {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+    .author-pill strong { color: #38bdf8; }
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tab-btn {
+      background: #162033;
+      color: var(--muted);
+      border: 1px solid #25344d;
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border-color: #38bdf8;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+    }
+    main { padding: 12px; flex: 1; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #070d19;
+      border: 1px solid #1e293b;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .chip-btn {
+      flex: 1;
+      min-width: 105px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: #10b981;
+    }
+    .chip-btn.warn.active {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border-color: #f59e0b;
+    }
+    .control-group {
+      margin-top: 8px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .metric-box {
+      background: #0b1324;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .metric-lbl {
+      font-size: 0.64rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metric-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+    .alert-banner {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+    .alert-banner.warn {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+    /* Quiz Styles */
+    .q-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .q-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.35;
+      color: #f1f5f9;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #162238;
+      color: #cbd5e1;
+      border: 1px solid #283854;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #ecfdf5;
+      font-weight: 600;
+    }
+    .opt-btn.wrong {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: #f43f5e;
+      color: #ffe4e6;
+    }
+    .pearl-box {
+      display: none;
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--accent);
+      font-size: 0.71rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+    .score-panel {
+      text-align: center;
+      padding: 12px;
+      background: linear-gradient(145deg, #0f1f38, #0b1324);
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+    }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      text-decoration: none;
+    }
+    .wa-btn.secondary {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+    }
+    /* Sticky Footer */
+    footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      z-index: 45;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #1e293b;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .footer-credit {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      line-height: 1.25;
+    }
+    .footer-credit strong { color: #f8fafc; }
+    .footer-wa-btn {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-bg"><span>OrthIntel</span></div>
+
+  <div class="app-shell">
+    <header>
+      <div class="top-brand-row">
+        <div class="title-main">Brava® Parallel NiTi & 6-DoF Explorer</div>
+        <span class="badge-orthintel">OrthIntel</span>
+      </div>
+      <div class="author-pill">
+        Created by <strong>Dr. Ajay Kubavat</strong> • Sure Align Orthodontix n Dentistry - Ahmedabad
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('arch', this)">1. Live Arch</button>
+        <button class="tab-btn" onclick="switchTab('torque', this)">2. Torque Lab</button>
+        <button class="tab-btn" onclick="switchTab('quiz', this)">3. 60s Quiz</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: LIVE ARCH SANDBOX -->
+      <section id="tab-arch" class="tab-panel active">
+        <div class="card">
+          <div class="preset-row">
+            <button id="btn-case" class="chip-btn active" onclick="setArchPreset('crowding')">Decrowding (21/22)</button>
+            <button id="btn-enmasse" class="chip-btn warn" onclick="setArchPreset('enmasse')">En-Masse Retract</button>
+            <button id="btn-serial" class="chip-btn" onclick="toggleSerialWire()">Serial Wire: OFF</button>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="archCanvas" width="440" height="360"></canvas>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Alignment Progression (T0 → TV Equilibrium)</span>
+              <strong id="progVal">0% (T0 Activated)</strong>
+            </div>
+            <input type="range" id="progSlider" min="0" max="100" value="0" oninput="updateArchProgress(this.value)" />
+          </div>
+
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="chip-btn" onclick="togglePlayArch()" id="playBtn">▶ Play Alignment</button>
+            <button class="chip-btn" onclick="setArchPreset(currentPreset)">↺ Reset Deflection</button>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-lbl">Scalar Load Σ|F|</div>
+              <div class="metric-val" id="mScalar">265 g</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-lbl">Net Bar Vector</div>
+              <div class="metric-val" id="mNet" style="color:#10b981;">48 g</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-lbl">Intra-Bar Cancel</div>
+              <div class="metric-val" id="mCancel" style="color:#38bdf8;">82%</div>
+            </div>
+          </div>
+
+          <div id="archAlert" class="alert-banner">
+            <strong>Newtonian Audit:</strong> Ectopic <strong>21</strong> (retracting palatally) &amp; tucked <strong>22</strong> (advancing labially) oppose each other inside rigid collector bar. Touch &amp; drag any tooth!
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SAGITTAL 6-DoF TORQUE LAB -->
+      <section id="tab-torque" class="tab-panel">
+        <div class="card">
+          <div class="preset-row">
+            <button id="clipLatchedBtn" class="chip-btn active" onclick="setClipState(true)">🔒 Clip: LATCHED (3D)</button>
+            <button id="clipUnlatchedBtn" class="chip-btn warn" onclick="setClipState(false)">🔓 Clip: UNLATCHED</button>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="torqueCanvas" width="440" height="340"></canvas>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Palatal Retraction Force (F on Tooth 21)</span>
+              <strong id="fVal">75 g</strong>
+            </div>
+            <input type="range" id="fSlider" min="25" max="150" value="75" oninput="drawTorqueLab()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Virtual Torque Couple (Mc in T-Head Slot)</span>
+              <strong id="mcVal">750 g·mm</strong>
+            </div>
+            <input type="range" id="mcSlider" min="0" max="1350" value="750" oninput="drawTorqueLab()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Vertical Vector Angle (α: -Intrusive / +Extrusive)</span>
+              <strong id="alphaVal">-10°</strong>
+            </div>
+            <input type="range" id="alphaSlider" min="-30" max="30" value="-10" oninput="drawTorqueLab()" />
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-lbl">Effective Mc/F</div>
+              <div class="metric-val" id="mRatio">10.0 mm</div>
+            </div>
+            <div class="metric-box" style="grid-column: span 2;">
+              <div class="metric-lbl">Tooth 21 Movement Regime</div>
+              <div class="metric-val" id="mRegime" style="color:#10b981;">Bodily Translation</div>
+            </div>
+          </div>
+
+          <div id="torqueAlert" class="alert-banner">
+            <strong>T-Head Rectangular Engagement:</strong> Planar T-bar locked beneath self-ligating door counters crown-lingual tipping moment (M<sub>F</sub> = F × d).
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 60s BIOMECHANICS QUIZ -->
+      <section id="tab-quiz" class="tab-panel">
+        <div class="q-card" id="q0">
+          <div class="q-title">Q1. In this case, Tooth 21 retracts palatally (-110 g) while adjacent Tooth 22 advances labially (+95 g). Where do their Newtonian reaction vectors go?</div>
+          <button class="opt-btn" onclick="answerQuiz(0, 0, this)">A. Reaction forces disappear because NiTi arms are independent</button>
+          <button class="opt-btn" onclick="answerQuiz(0, 1, this)">B. Opposing reaction wrenches partially cancel inside the rigid palatal bar; residual load spreads across the 11-tooth PDL polygon</button>
+          <button class="opt-btn" onclick="answerQuiz(0, 2, this)">C. Tooth 11 absorbs 100% of Tooth 21's reciprocal labial flaring</button>
+          <div class="pearl-box" id="pearl0">
+            <strong>Clinical Pearl:</strong> Newton's 3rd Law never vanishes (ΣF = 0). Parallel connection routes reaction vectors into the rigid palatal collector bar where opposing vectors cancel before reaching adjacent teeth.
+          </div>
+        </div>
+
+        <div class="q-card" id="q1">
+          <div class="q-title">Q2. What happens biomechanically to Tooth 21 if high initial activation causes its lingual self-ligating clip to partially unlatch?</div>
+          <button class="opt-btn" onclick="answerQuiz(1, 0, this)">A. Only mesiodistal sliding friction increases</button>
+          <button class="opt-btn" onclick="answerQuiz(1, 1, this)">B. Pure root torque increases automatically</button>
+          <button class="opt-btn" onclick="answerQuiz(1, 2, this)">C. Third-order couple (Mc) collapses toward zero, causing uncontrolled lingual crown tipping ("clocking")</button>
+          <div class="pearl-box" id="pearl1">
+            <strong>Clinical Pearl:</strong> Without the hinged clip trapping the planar rectangular T-head, Mc/F drops sharply while lingual retraction force F continues lingual to Cres.
+          </div>
+        </div>
+
+        <div class="q-card" id="q2">
+          <div class="q-title">Q3. Based on 3D STL superimposition evidence (Lorenz &amp; Elnagar, 2025) on long flexible NiTi arms during transverse expansion, how should virtual setups (TV) be planned?</div>
+          <button class="opt-btn" onclick="answerQuiz(2, 0, this)">A. Program deliberate virtual overcorrection and supplemental buccal root torque</button>
+          <button class="opt-btn" onclick="answerQuiz(2, 1, this)">B. Under-correct expansion by 50% due to excess stiffness</button>
+          <button class="opt-btn" onclick="answerQuiz(2, 2, this)">C. Leave second molars bonded rigid with stainless steel tiebacks</button>
+          <div class="pearl-box" id="pearl2">
+            <strong>Clinical Pearl:</strong> Long superelastic cantilever arms flex elastically under load and tend to under-express pure bodily translation unless virtual torque/transverse overcorrection is programmed in TV.
+          </div>
+        </div>
+
+        <div class="score-panel">
+          <div style="font-size:0.75rem;color:#94a3b8;">YOUR ORTHINTEL BIOMECHANICS SCORECARD</div>
+          <div id="quizScoreText" style="font-size:1.25rem;font-weight:900;margin:6px 0;color:#38bdf8;">⬜⬜⬜ 0/3 Answered</div>
+          <button class="wa-btn" onclick="shareScoreWhatsApp()">📲 Share Challenge &amp; Score on WhatsApp</button>
+          <button class="wa-btn secondary" onclick="copyWhatsAppText()">📋 Copy WhatsApp Group Summary</button>
+          <div id="copyFeedback" style="font-size:0.7rem;color:#34d399;margin-top:6px;display:none;">Copied to clipboard! Ready to paste in WhatsApp.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-credit">
+        <strong>Dr. Ajay Kubavat</strong> • Sure Align Orthodontix n Dentistry<br/>
+        Ahmedabad • Powered by <span style="color:#38bdf8;font-weight:700;">OrthIntel</span>
+      </div>
+      <button class="footer-wa-btn" onclick="shareInviteWhatsApp()">Share to WhatsApp ⚡</button>
+    </footer>
+  </div>
+
+  <script>
+    // Tab Navigation
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      btn.classList.add('active');
+      if (tab === 'arch') drawArch();
+      if (tab === 'torque') drawTorqueLab();
+    }
+
+    // ==========================================
+    // TAB 1: LIVE ARCH PARALLEL MECHANICS
+    // ==========================================
+    const archCanvas = document.getElementById('archCanvas');
+    const actx = archCanvas.getContext('2d');
+
+    const teethFDI = ['16','15','14','13','12','11','21','22','23','24','25','26'];
+    // Ideal TV parabolic arch positions
+    const idealTeeth = [
+      { id:'16', x: 78,  y: 285, r: 19, rot: 0 },
+      { id:'15', x: 84,  y: 235, r: 15, rot: 0 },
+      { id:'14', x: 96,  y: 190, r: 15, rot: 0 },
+      { id:'13', x: 116, y: 145, r: 15, rot: -0.2 },
+      { id:'12', x: 148, y: 110, r: 13, rot: -0.15 },
+      { id:'11', x: 194, y: 92,  r: 16, rot: -0.05 },
+      { id:'21', x: 246, y: 92,  r: 16, rot: 0.05 },
+      { id:'22', x: 292, y: 110, r: 13, rot: 0.15 },
+      { id:'23', x: 324, y: 145, r: 15, rot: 0.2 },
+      { id:'24', x: 344, y: 190, r: 15, rot: 0 },
+      { id:'25', x: 356, y: 235, r: 15, rot: 0 },
+      { id:'26', x: 362, y: 285, r: 19, rot: 0 }
+    ];
+
+    // Palatal Bar attachment origins
+    const barAnchors = [
+      { x: 122, y: 282 }, { x: 126, y: 238 }, { x: 135, y: 198 },
+      { x: 152, y: 168 }, { x: 174, y: 152 }, { x: 204, y: 146 },
+      { x: 236, y: 146 }, { x: 266, y: 152 }, { x: 288, y: 168 },
+      { x: 305, y: 198 }, { x: 314, y: 238 }, { x: 318, y: 282 }
+    ];
+
+    let t0Offsets = [];
+    let currentTeeth = [];
+    let currentPreset = 'crowding';
+    let showSerialWire = false;
+    let progress = 0;
+    let animId = null;
+    let dragIdx = -1;
+
+    function setArchPreset(preset) {
+      currentPreset = preset;
+      document.getElementById('btn-case').classList.toggle('active', preset === 'crowding');
+      document.getElementById('btn-enmasse').classList.toggle('active', preset === 'enmasse');
+      progress = 0;
+      document.getElementById('progSlider').value = 0;
+      document.getElementById('progVal').textContent = '0% (T0 Activated)';
+
+      t0Offsets = idealTeeth.map(t => ({ dx: 0, dy: 0, drot: 0 }));
+      if (preset === 'crowding') {
+        // Clinical case: 21 labially displaced & mesiolabially rotated across 11; 22 palatally tucked
+        t0Offsets[6] = { dx: -18, dy: -32, drot: -0.48 }; // 21 ectopic labial
+        t0Offsets[7] = { dx: -12, dy: 26,  drot: 0.28 };  // 22 tucked palatal
+        t0Offsets[5] = { dx: -5,  dy: 8,   drot: 0.12 };  // 11 mild crowding
+        t0Offsets[4] = { dx: -6,  dy: 10,  drot: -0.18 }; // 12 mild rotation
+      } else if (preset === 'enmasse') {
+        // Unidirectional anterior flare / proclination requiring en-masse palatal retraction
+        for (let i = 3; i <= 8; i++) {
+          t0Offsets[i] = { dx: (i < 6 ? -5 : 5), dy: -28, drot: 0 };
+        }
+      }
+      computeCurrentTeeth();
+      drawArch();
+    }
+
+    function computeCurrentTeeth() {
+      const factor = 1 - (progress / 100);
+      currentTeeth = idealTeeth.map((t, i) => ({
+        id: t.id,
+        x: t.x + t0Offsets[i].dx * factor,
+        y: t.y + t0Offsets[i].dy * factor,
+        r: t.r,
+        rot: t.rot + t0Offsets[i].drot * factor
+      }));
+    }
+
+    function updateArchProgress(val) {
+      progress = Number(val);
+      document.getElementById('progVal').textContent =
+        progress === 100 ? '100% (TV Austenitic Equilibrium)' : `${progress}% Activated`;
+      computeCurrentTeeth();
+      drawArch();
+    }
+
+    function toggleSerialWire() {
+      showSerialWire = !showSerialWire;
+      const btn = document.getElementById('btn-serial');
+      btn.textContent = showSerialWire ? 'Serial Wire: ON' : 'Serial Wire: OFF';
+      btn.classList.toggle('active', showSerialWire);
+      drawArch();
+    }
+
+    function togglePlayArch() {
+      const btn = document.getElementById('playBtn');
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
+        btn.textContent = '▶ Play Alignment';
+        return;
+      }
+      if (progress >= 100) progress = 0;
+      btn.textContent = '⏸ Pause';
+      function step() {
+        progress = Math.min(100, progress + 0.8);
+        document.getElementById('progSlider').value = Math.round(progress);
+        document.getElementById('progVal').textContent =
+          progress >= 100 ? '100% (TV Equilibrium)' : `${Math.round(progress)}% Activated`;
+        computeCurrentTeeth();
+        drawArch();
+        if (progress < 100) {
+          animId = requestAnimationFrame(step);
+        } else {
+          animId = null;
+          btn.textContent = '▶ Replay Alignment';
+        }
+      }
+      animId = requestAnimationFrame(step);
+    }
+
+    function drawInCanvasWatermark(ctx, w, h) {
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.42);
+      ctx.font = '900 38px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.textAlign = 'center';
+      ctx.fillText('OrthIntel', 0, 10);
+      ctx.restore();
+
+      // Bottom screenshot attribution bar
+      ctx.save();
+      ctx.fillStyle = 'rgba(7, 13, 25, 0.82)';
+      ctx.fillRect(0, h - 22, w, 22);
+      ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'left';
+      ctx.fillText('Dr. Ajay Kubavat | Sure Align Orthodontix n Dentistry - Ahmedabad', 8, h - 7);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '800 9.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('OrthIntel', w - 8, h - 7);
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 7 * Math.cos(ang - 0.45), y2 - 7 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 7 * Math.cos(ang + 0.45), y2 - 7 * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawArch() {
+      const w = archCanvas.width, h = archCanvas.height;
+      actx.clearRect(0, 0, w, h);
+
+      // Palatal soft tissue subtle gradient
+      const grad = actx.createRadialGradient(220, 205, 25, 220, 210, 185);
+      grad.addColorStop(0, 'rgba(244, 114, 182, 0.09)');
+      grad.addColorStop(1, 'rgba(7, 13, 25, 0)');
+      actx.fillStyle = grad;
+      actx.fillRect(0, 0, w, h);
+
+      // Ideal TV ghost arch parabola
+      actx.save();
+      actx.setLineDash([4, 4]);
+      actx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      actx.lineWidth = 1.5;
+      actx.beginPath();
+      idealTeeth.forEach((t, idx) => {
+        if (idx === 0) actx.moveTo(t.x, t.y);
+        else actx.lineTo(t.x, t.y);
+      });
+      actx.stroke();
+      actx.restore();
+
+      // Rigid Palatal Collector Bar
+      actx.save();
+      actx.strokeStyle = '#94a3b8';
+      actx.lineWidth = 11;
+      actx.lineCap = 'round';
+      actx.lineJoin = 'round';
+      actx.beginPath();
+      barAnchors.forEach((a, i) => {
+        if (i === 0) actx.moveTo(a.x, a.y);
+        else actx.lineTo(a.x, a.y);
+      });
+      actx.stroke();
+
+      actx.strokeStyle = '#e2e8f0';
+      actx.lineWidth = 4;
+      actx.stroke();
+
+      // Engraved serial on Left Posterior Bar (24-26) left blank
+      actx.save();
+      actx.translate(312, 245);
+      actx.rotate(1.42);
+      actx.font = '800 8px monospace';
+      actx.fillStyle = '#0f172a';
+      actx.textAlign = 'center';
+      actx.fillText('', 0, 3);
+      actx.restore();
+      actx.restore();
+
+      // Compute Forces & Draw Individual Serpentine NiTi Arms
+      let sumScalar = 0;
+      let netFx = 0, netFy = 0;
+      const kSpring = 3.2; // g per px deflection
+
+      currentTeeth.forEach((t, i) => {
+        const anc = barAnchors[i];
+        const ideal = idealTeeth[i];
+        const dx = ideal.x - t.x;
+        const dy = ideal.y - t.y;
+        const fx = dx * kSpring;
+        const fy = dy * kSpring;
+        const fMag = Math.hypot(fx, fy);
+        sumScalar += fMag;
+        // Reaction on palatal bar is opposite to tooth force
+        netFx -= fx;
+        netFy -= fy;
+
+        // Draw serpentine S-loop arm from bar anchor to lingual aspect of tooth
+        const mx = (anc.x + t.x) / 2;
+        const my = (anc.y + t.y) / 2;
+        const perpX = -(t.y - anc.y) * 0.24;
+        const perpY = (t.x - anc.x) * 0.24;
+
+        const strainRatio = Math.min(1, fMag / 110);
+        const armColor = strainRatio > 0.45 ? '#38bdf8' : '#cbd5e1';
+
+        actx.save();
+        actx.strokeStyle = armColor;
+        actx.lineWidth = i >= 3 && i <= 8 ? 2.1 : 2.5;
+        actx.beginPath();
+        actx.moveTo(anc.x, anc.y);
+        actx.bezierCurveTo(
+          mx + perpX, my + perpY,
+          mx - perpX, my - perpY,
+          t.x, t.y
+        );
+        actx.stroke();
+        actx.restore();
+      });
+
+      // Optional Serial Continuous Archwire Overlay (showing round-tripping)
+      if (showSerialWire) {
+        actx.save();
+        actx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+        actx.lineWidth = 2.2;
+        actx.setLineDash([5, 3]);
+        actx.beginPath();
+        currentTeeth.forEach((t, i) => {
+          if (i === 0) actx.moveTo(t.x, t.y);
+          else actx.lineTo(t.x, t.y);
+        });
+        actx.stroke();
+        actx.restore();
+      }
+
+      // Draw Teeth Crowns, Brackets & Active Force Vectors
+      currentTeeth.forEach((t, i) => {
+        const ideal = idealTeeth[i];
+        const fx = (ideal.x - t.x) * kSpring;
+        const fy = (ideal.y - t.y) * kSpring;
+        const fMag = Math.hypot(fx, fy);
+
+        actx.save();
+        actx.translate(t.x, t.y);
+        actx.rotate(t.rot);
+
+        // Tooth Crown
+        actx.fillStyle = (t.id === '21' || t.id === '22') && fMag > 15 ? '#fef9c3' : '#f8fafc';
+        actx.strokeStyle = '#475569';
+        actx.lineWidth = 1.6;
+        actx.beginPath();
+        actx.ellipse(0, 0, t.r, t.r * 0.78, 0, 0, Math.PI * 2);
+        actx.fill();
+        actx.stroke();
+
+        // Lingual Self-Ligating Bracket + T-Head
+        actx.fillStyle = '#334155';
+        actx.fillRect(-5, 3, 10, 6);
+        actx.fillStyle = '#38bdf8';
+        actx.fillRect(-4, 4, 8, 2);
+
+        // FDI Label
+        actx.fillStyle = '#0f172a';
+        actx.font = '800 9.5px -apple-system, sans-serif';
+        actx.textAlign = 'center';
+        actx.fillText(t.id, 0, 1);
+        actx.restore();
+
+        // Active Tooth Force Vector (Emerald)
+        if (fMag > 8) {
+          drawArrow(actx, t.x, t.y, t.x + fx * 0.28, t.y + fy * 0.28, '#10b981', 2.4);
+        }
+
+        // Serial Wire Reciprocal Round-Tripping Warning Arrows on Neighbors (11 & 23)
+        if (showSerialWire && currentPreset === 'crowding' && progress < 70) {
+          if (t.id === '11') drawArrow(actx, t.x, t.y, t.x - 8, t.y - 22, '#f43f5e', 2.2);
+          if (t.id === '23') drawArrow(actx, t.x, t.y, t.x + 12, t.y + 18, '#f43f5e', 2.2);
+        }
+      });
+
+      // Draw Net Residual Reaction Vector at Palatal Bar Centroid
+      const netMag = Math.hypot(netFx, netFy);
+      if (netMag > 10) {
+        const cx = 220, cy = 215;
+        const barColor = netMag > 180 ? '#f43f5e' : '#f59e0b';
+        drawArrow(actx, cx, cy, cx + netFx * 0.16, cy + netFy * 0.16, barColor, 3);
+        actx.save();
+        actx.font = '700 9.5px -apple-system, sans-serif';
+        actx.fillStyle = barColor;
+        actx.textAlign = 'center';
+        actx.fillText(`Net Bar Load: ${Math.round(netMag)}g`, cx, cy + 26);
+        actx.restore();
+      }
+
+      // Update Metrics UI
+      const cancelPct = sumScalar > 1 ? Math.max(0, Math.round((1 - netMag / sumScalar) * 100)) : 100;
+      document.getElementById('mScalar').textContent = `${Math.round(sumScalar)} g`;
+      const netEl = document.getElementById('mNet');
+      netEl.textContent = `${Math.round(netMag)} g`;
+      netEl.style.color = netMag > 180 ? '#f43f5e' : '#10b981';
+      document.getElementById('mCancel').textContent = `${cancelPct}%`;
+
+      const alertEl = document.getElementById('archAlert');
+      if (showSerialWire) {
+        alertEl.className = 'alert-banner warn';
+        alertEl.innerHTML = '<strong>Serial Archwire Overlay (Red):</strong> Engaging ectopic <strong>21</strong> &amp; <strong>22</strong> with a continuous wire creates reciprocal round-tripping moments on adjacent <strong>11</strong> &amp; <strong>23</strong>.';
+      } else if (netMag > 180) {
+        alertEl.className = 'alert-banner warn';
+        alertEl.innerHTML = `<strong>Unidirectional Anchorage Alert (${Math.round(netMag)} g):</strong> Anterior retraction reactions sum anteriorly on the palatal bar! Add Class II elastics or palatal TAD anchorage.`;
+      } else {
+        alertEl.className = 'alert-banner';
+        alertEl.innerHTML = `<strong>Parallel Vector Cancellation (${cancelPct}%):</strong> Opposing <strong>21</strong> (palatal) &amp; <strong>22</strong> (labial) reactions cancel inside bar; residual ~${Math.round(netMag / 11)} g/tooth stays below capillary PDL threshold.`;
+      }
+
+      drawInCanvasWatermark(actx, w, h);
+    }
+
+    // Touch & Pointer Dragging on Live Arch
+    function getCanvasPos(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    archCanvas.addEventListener('pointerdown', e => {
+      const pos = getCanvasPos(archCanvas, e);
+      dragIdx = currentTeeth.findIndex(t => Math.hypot(t.x - pos.x, t.y - pos.y) < t.r + 8);
+      if (dragIdx !== -1) archCanvas.setPointerCapture(e.pointerId);
+    });
+    archCanvas.addEventListener('pointermove', e => {
+      if (dragIdx === -1) return;
+      const pos = getCanvasPos(archCanvas, e);
+      currentTeeth[dragIdx].x = Math.max(35, Math.min(405, pos.x));
+      currentTeeth[dragIdx].y = Math.max(40, Math.min(320, pos.y));
+      // Sync back to t0Offsets so slider remains responsive
+      const factor = Math.max(0.15, 1 - progress / 100);
+      t0Offsets[dragIdx].dx = (currentTeeth[dragIdx].x - idealTeeth[dragIdx].x) / factor;
+      t0Offsets[dragIdx].dy = (currentTeeth[dragIdx].y - idealTeeth[dragIdx].y) / factor;
+      drawArch();
+    });
+    archCanvas.addEventListener('pointerup', () => { dragIdx = -1; });
+
+    // ==========================================
+    // TAB 2: SAGITTAL 6-DoF TORQUE LAB (TOOTH 21)
+    // ==========================================
+    const torqueCanvas = document.getElementById('torqueCanvas');
+    const tctx = torqueCanvas.getContext('2d');
+    let clipLatched = true;
+
+    function setClipState(state) {
+      clipLatched = state;
+      document.getElementById('clipLatchedBtn').classList.toggle('active', state);
+      document.getElementById('clipUnlatchedBtn').classList.toggle('active', !state);
+      drawTorqueLab();
+    }
+
+    function drawTorqueLab() {
+      const w = torqueCanvas.width, h = torqueCanvas.height;
+      tctx.clearRect(0, 0, w, h);
+
+      const F = Number(document.getElementById('fSlider').value);
+      const rawMc = Number(document.getElementById('mcSlider').value);
+      const alphaDeg = Number(document.getElementById('alphaSlider').value);
+
+      document.getElementById('fVal').textContent = `${F} g`;
+      document.getElementById('mcVal').textContent = clipLatched ? `${rawMc} g·mm` : `0 g·mm (Clip Open!)`;
+      document.getElementById('alphaVal').textContent = `${alphaDeg > 0 ? '+' : ''}${alphaDeg}°`;
+
+      const effMc = clipLatched ? rawMc : 0;
+      const dCres = 10.0; // 10 mm vertical/perp distance from lingual bracket to Cres
+      const ratio = effMc / F;
+
+      let regime = 'Uncontrolled Tipping';
+      let regColor = '#f43f5e';
+      let tiltAngle = 0.24; // Crown tips lingually, apex swings labially
+      let crotOffset = 2;   // near Cres
+
+      if (!clipLatched || ratio < 4.5) {
+        regime = 'Uncontrolled Tipping ("Clocking")';
+        regColor = '#f43f5e';
+        tiltAngle = 0.24;
+        crotOffset = 3;
+      } else if (ratio < 8.8) {
+        regime = 'Controlled Tipping (Crot at Apex)';
+        regColor = '#f59e0b';
+        tiltAngle = 0.11;
+        crotOffset = -55;
+      } else if (ratio <= 11.5) {
+        regime = 'Bodily Translation (Crot → ∞)';
+        regColor = '#10b981';
+        tiltAngle = 0.0;
+        crotOffset = null;
+      } else {
+        regime = 'Palatal Root Torque (Crot at Incisal)';
+        regColor = '#38bdf8';
+        tiltAngle = -0.13;
+        crotOffset = 82;
+      }
+
+      document.getElementById('mRatio').textContent = `${ratio.toFixed(1)} mm`;
+      const regEl = document.getElementById('mRegime');
+      regEl.textContent = regime;
+      regEl.style.color = regColor;
+
+      const tAlert = document.getElementById('torqueAlert');
+      if (!clipLatched) {
+        tAlert.className = 'alert-banner warn';
+        tAlert.innerHTML = '<strong>Clip Disengagement Alert:</strong> Unlatched self-ligating door loses 3rd-order T-head couple (M<sub>C</sub> → 0). Tooth 21 crown tips lingually while root apex swings labially through labial cortical plate!';
+      } else {
+        tAlert.className = 'alert-banner';
+        tAlert.innerHTML = `<strong>6-DoF Wrench Balance:</strong> M<sub>F</sub> = ${Math.round(F * dCres)} g·mm vs Counter-Couple M<sub>C</sub> = ${effMc} g·mm (M<sub>C</sub>/F = ${ratio.toFixed(1)} mm). Lingual force vector passes closer to C<sub>res</sub> than labial brackets.`;
+      }
+
+      // Alveolar Bone Envelope
+      tctx.save();
+      tctx.fillStyle = 'rgba(148, 163, 184, 0.11)';
+      tctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      tctx.beginPath();
+      tctx.moveTo(125, 40);
+      tctx.quadraticCurveTo(132, 195, 152, 220);
+      tctx.lineTo(222, 220);
+      tctx.quadraticCurveTo(255, 160, 290, 85);
+      tctx.closePath();
+      tctx.fill();
+      tctx.stroke();
+
+      // Orientation labels
+      tctx.font = '700 10px -apple-system, sans-serif';
+      tctx.fillStyle = '#64748b';
+      tctx.fillText('LABIAL', 45, 165);
+      tctx.fillText('PALATAL', 330, 165);
+      tctx.restore();
+
+      const cresX = 185, cresY = 138;
+
+      // Ghost Initial Tooth Position
+      drawSagittalTooth(tctx, cresX, cresY, 0, true);
+
+      // Displaced / Tilted Active Tooth 21
+      const shiftX = ratio >= 8.8 && ratio <= 11.5 ? 12 : 6;
+      drawSagittalTooth(tctx, cresX + shiftX, cresY, tiltAngle, false);
+
+      // Cres Marker
+      tctx.save();
+      tctx.fillStyle = '#f59e0b';
+      tctx.beginPath();
+      tctx.arc(cresX + shiftX, cresY, 5.5, 0, Math.PI * 2);
+      tctx.fill();
+      tctx.font = '800 10px -apple-system, sans-serif';
+      tctx.fillText('Cres', cresX + shiftX - 32, cresY + 4);
+
+      // Crot Marker
+      if (crotOffset !== null) {
+        tctx.fillStyle = '#f43f5e';
+        tctx.beginPath();
+        tctx.arc(cresX + shiftX, cresY + crotOffset, 4.5, 0, Math.PI * 2);
+        tctx.fill();
+        tctx.fillText('Crot', cresX + shiftX - 32, cresY + crotOffset + 4);
+      }
+      tctx.restore();
+
+      // Lingual Bracket & Force Vector F
+      const brkX = cresX + shiftX + 22;
+      const brkY = cresY + 62;
+      const rad = (alphaDeg * Math.PI) / 180;
+      const vecLen = 35 + F * 0.32;
+      const fxEnd = brkX + Math.cos(rad) * vecLen;
+      const fyEnd = brkY + Math.sin(rad) * vecLen;
+      drawArrow(tctx, brkX, brkY, fxEnd, fyEnd, '#10b981', 3);
+
+      tctx.save();
+      tctx.font = '800 10px -apple-system, sans-serif';
+      tctx.fillStyle = '#10b981';
+      tctx.fillText(`F = ${F}g`, fxEnd + 6, fyEnd + 4);
+      tctx.restore();
+
+      // Counter-Couple Mc Arc around Bracket
+      if (effMc > 50) {
+        tctx.save();
+        tctx.strokeStyle = '#38bdf8';
+        tctx.lineWidth = 2.5;
+        tctx.beginPath();
+        tctx.arc(brkX, brkY, 18, -0.7, 2.1);
+        tctx.stroke();
+        tctx.fillStyle = '#38bdf8';
+        tctx.font = '800 9.5px -apple-system, sans-serif';
+        tctx.fillText(`Mc=${effMc}`, brkX + 18, brkY + 26);
+        tctx.restore();
+      }
+
+      // Magnified Inset: Rectangular T-Head & Hinged Self-Ligating Clip
+      tctx.save();
+      tctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      tctx.strokeStyle = clipLatched ? '#38bdf8' : '#f43f5e';
+      tctx.lineWidth = 1.5;
+      tctx.beginPath();
+      tctx.roundRect(285, 16, 142, 98, 8);
+      tctx.fill();
+      tctx.stroke();
+
+      tctx.font = '800 9px -apple-system, sans-serif';
+      tctx.fillStyle = '#cbd5e1';
+      tctx.fillText('MAGNIFIED T-HEAD SLOT', 295, 31);
+
+      // Bracket Base & Slot Floor
+      tctx.fillStyle = '#475569';
+      tctx.fillRect(305, 42, 18, 56);
+      tctx.fillRect(305, 42, 46, 12);
+      tctx.fillRect(305, 86, 36, 12);
+
+      // Planar Rectangular T-Head Cross-section
+      tctx.save();
+      tctx.translate(332, 70);
+      if (!clipLatched) tctx.rotate(0.28); // slips diagonally when unlatched!
+      tctx.fillStyle = '#38bdf8';
+      tctx.fillRect(-7, -11, 14, 22);
+      tctx.restore();
+
+      // Hinged Self-Ligating Door
+      tctx.save();
+      tctx.translate(351, 48);
+      if (!clipLatched) tctx.rotate(-0.75); // swings open!
+      tctx.fillStyle = clipLatched ? '#10b981' : '#f43f5e';
+      tctx.fillRect(-4, 0, 7, 46);
+      tctx.restore();
+
+      tctx.font = '700 8.5px -apple-system, sans-serif';
+      tctx.fillStyle = clipLatched ? '#34d399' : '#fda4af';
+      tctx.fillText(clipLatched ? '3D Torque Couple Locked' : 'Door Open → Torque Lost!', 295, 107);
+      tctx.restore();
+
+      drawInCanvasWatermark(tctx, w, h);
+    }
+
+    function drawSagittalTooth(ctx, cx, cy, angle, isGhost) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      // Root apex (top) down to incisal edge (bottom)
+      ctx.moveTo(-4, -82);
+      ctx.quadraticCurveTo(-20, -15, -22, 42);
+      ctx.quadraticCurveTo(-24, 78, -8, 105); // Labial incisal
+      ctx.quadraticCurveTo(4, 102, 16, 74);   // Cingulum
+      ctx.quadraticCurveTo(22, 58, 14, 38);   // Lingual fossa
+      ctx.quadraticCurveTo(14, -18, -4, -82);
+      ctx.closePath();
+
+      if (isGhost) {
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+        // Pulp chamber line
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-3, -68);
+        ctx.lineTo(-4, 58);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ==========================================
+    // TAB 3: QUIZ & WHATSAPP SHARING
+    // ==========================================
+    const correctAnswers = [1, 2, 0];
+    const userResults = [null, null, null];
+
+    function answerQuiz(qIdx, optIdx, btnEl) {
+      if (userResults[qIdx] !== null) return; // Lock first attempt
+      const isRight = optIdx === correctAnswers[qIdx];
+      userResults[qIdx] = isRight;
+
+      const card = document.getElementById('q' + qIdx);
+      const buttons = card.querySelectorAll('.opt-btn');
+      buttons.forEach((b, idx) => {
+        if (idx === correctAnswers[qIdx]) b.classList.add('correct');
+        else if (idx === optIdx && !isRight) b.classList.add('wrong');
+      });
+      document.getElementById('pearl' + qIdx).style.display = 'block';
+      updateScoreDisplay();
+    }
+
+    function getEmojiGrid() {
+      return userResults.map(r => (r === null ? '⬜' : r ? '🟩' : '🟥')).join('');
+    }
+
+    function updateScoreDisplay() {
+      const answered = userResults.filter(r => r !== null).length;
+      const score = userResults.filter(r => r === true).length;
+      const rank = score === 3 ? 'Newtonian Master ⚡' : score === 2 ? 'Biomechanics Pro 🦷' : 'Clinical Explorer 🔬';
+      document.getElementById('quizScoreText').textContent =
+        answered < 3 ? `${getEmojiGrid()} ${score}/3 Answered` : `${getEmojiGrid()} ${score}/3 • ${rank}`;
+    }
+
+    function buildShareMessage(includeScore) {
+      const url = window.location.href.startsWith('http')
+        ? window.location.href
+        : 'https://kubavatajay.github.io/brava-biomechanics/';
+      const score = userResults.filter(r => r === true).length;
+      const scoreLine = includeScore
+        ? `My Scorecard: ${getEmojiGrid()} *${score}/3* on the 60s Parallel Lingual Biomechanics Quiz!
+
+`
+        : '';
+      return (
+        `🦷 *Brava® Parallel NiTi & 6-DoF Biomechanics Challenge* ⚡
+
+` +
+        scoreLine +
+        `Where does Newton's 3rd Law go in parallel Independent Mover® mechanics? Test the live occlusal force-vector sandbox & Tooth 21 sagittal Mc/F torque lab on your phone:
+` +
+        `🔗 ${url}
+
+` +
+        `_Created by Dr. Ajay Kubavat • Sure Align Orthodontix n Dentistry - Ahmedabad | Powered by OrthIntel_`
+      );
+    }
+
+    function shareScoreWhatsApp() {
+      const msg = buildShareMessage(true);
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function shareInviteWhatsApp() {
+      const msg = buildShareMessage(false);
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function copyWhatsAppText() {
+      const msg = buildShareMessage(true);
+      navigator.clipboard.writeText(msg).then(() => {
+        const fb = document.getElementById('copyFeedback');
+        fb.style.display = 'block';
+        setTimeout(() => { fb.style.display = 'none'; }, 3000);
+      });
+    }
+
+    // Initialize canvases
+    setArchPreset('crowding');
+    drawTorqueLab();
+  </script>
+</body>
+</html>
